@@ -1,59 +1,160 @@
 import { useEffect, useState, useCallback } from 'react';
-import { Menu, X } from 'lucide-react';
+import LiveTVHero from '../components/LiveTVHero';
+import LiveTVCategoryFilter from '../components/LiveTVCategoryFilter';
+import LiveTVCountryFilter from '../components/LiveTVCountryFilter';
+import LiveTVChannelCard from '../components/LiveTVChannelCard';
 import LiveTVPlayer from '../components/LiveTVPlayer';
-import ChannelSelector from '../components/ChannelSelector';
 import ErrorBoundary from '../components/ErrorBoundary';
 import { analytics } from '../utils';
 import './LiveTV.css';
 
 const LiveTV = () => {
-  const [selectedChannel, setSelectedChannel] = useState(null);
-  const [currentlyPlayingId, setCurrentlyPlayingId] = useState(null);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  // State management
+  const [channels, setChannels] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
+  // Filter state
+  const [activeCategory, setActiveCategory] = useState('all-channels');
+  const [selectedCountry, setSelectedCountry] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
+
+  // Player state
+  const [selectedChannel, setSelectedChannel] = useState(null);
+  const [isPlayerOpen, setIsPlayerOpen] = useState(false);
+
+  // Favorites state
+  const [favorites, setFavorites] = useState([]);
+
+  // Track page view
   useEffect(() => {
-    // Track page view
     analytics.trackPageView('Live TV');
   }, []);
 
-  // Load last watched channel from localStorage
+  // Load favorites from localStorage
   useEffect(() => {
-    const lastChannel = localStorage.getItem('lastWatchedChannel');
-    if (lastChannel) {
+    const saved = localStorage.getItem('livetv-favorites');
+    if (saved) {
       try {
-        const channel = JSON.parse(lastChannel);
-        setSelectedChannel(channel);
-        setCurrentlyPlayingId(channel.nanoid);
+        setFavorites(JSON.parse(saved));
       } catch (err) {
-        console.error('Failed to load last watched channel:', err);
+        console.error('Failed to load favorites:', err);
       }
     }
   }, []);
 
+  // Save favorites to localStorage
+  useEffect(() => {
+    localStorage.setItem('livetv-favorites', JSON.stringify(favorites));
+  }, [favorites]);
+
+  // Fetch channels based on active filter
+  useEffect(() => {
+    const fetchChannels = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const baseUrl =
+          'https://raw.githubusercontent.com/TVGarden/tv-garden-channel-list/refs/heads/main/channels/raw';
+
+        // Determine which endpoint to use
+        let url;
+        if (selectedCountry) {
+          url = `${baseUrl}/countries/${selectedCountry}.json`;
+        } else {
+          url = `${baseUrl}/categories/${activeCategory}.json`;
+        }
+
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error('Failed to fetch channels');
+        }
+
+        const data = await response.json();
+        setChannels(data);
+      } catch (err) {
+        console.error('Error fetching channels:', err);
+        setError('Failed to load channels. Please try again later.');
+        setChannels([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchChannels();
+  }, [activeCategory, selectedCountry]);
+
+  // Toggle favorite
+  const toggleFavorite = useCallback(channelId => {
+    setFavorites(prev => {
+      if (prev.includes(channelId)) {
+        return prev.filter(id => id !== channelId);
+      }
+      return [...prev, channelId];
+    });
+  }, []);
+
+  // Handle random channel
+  const handleRandomChannel = useCallback(() => {
+    if (channels.length > 0) {
+      const randomChannel = channels[Math.floor(Math.random() * channels.length)];
+      handleChannelSelect(randomChannel);
+    }
+  }, [channels]);
+
+  // Handle show favorites
+  const handleShowFavorites = useCallback(() => {
+    setShowFavoritesOnly(!showFavoritesOnly);
+    setSearchQuery('');
+  }, [showFavoritesOnly]);
+
+  // Handle search
+  const handleSearch = useCallback(query => {
+    setSearchQuery(query);
+    setShowFavoritesOnly(false);
+  }, []);
+
+  // Handle category change
+  const handleCategoryChange = useCallback(category => {
+    setActiveCategory(category);
+    setSelectedCountry(null);
+    setSearchQuery('');
+    setShowFavoritesOnly(false);
+  }, []);
+
+  // Handle country select
+  const handleCountrySelect = useCallback(
+    countryCode => {
+      if (selectedCountry === countryCode) {
+        setSelectedCountry(null);
+      } else {
+        setSelectedCountry(countryCode);
+        setSearchQuery('');
+        setShowFavoritesOnly(false);
+      }
+    },
+    [selectedCountry]
+  );
+
+  // Handle channel select
   const handleChannelSelect = useCallback(channel => {
     setSelectedChannel(channel);
-    setCurrentlyPlayingId(channel.nanoid);
+    setIsPlayerOpen(true);
 
     // Save to localStorage
     localStorage.setItem('lastWatchedChannel', JSON.stringify(channel));
 
     // Track channel change
-    analytics.trackEvent('Live TV', 'Channel Changed', channel.name);
-
-    // Close sidebar on mobile after selection
-    if (window.innerWidth <= 768) {
-      setIsSidebarOpen(false);
-    }
+    analytics.trackEvent('Live TV', 'Channel Opened', channel.name);
   }, []);
 
-  const handleStreamError = useCallback(error => {
-    console.error('Stream error:', error);
-    // Could implement auto-switching to next compatible channel here
+  // Handle player close
+  const handlePlayerClose = useCallback(() => {
+    setIsPlayerOpen(false);
+    setSelectedChannel(null);
   }, []);
-
-  const toggleSidebar = () => {
-    setIsSidebarOpen(!isSidebarOpen);
-  };
 
   // Get stream URL from selected channel
   const getStreamUrl = () => {
@@ -77,51 +178,141 @@ const LiveTV = () => {
       };
     }
 
-    // No valid stream URL available
     return null;
   };
 
-  const getChannelName = () => {
-    return selectedChannel?.name || 'SABC1 Live Stream';
-  };
+  // Filter channels
+  const filteredChannels = channels.filter(channel => {
+    // Filter by favorites
+    if (showFavoritesOnly && !favorites.includes(channel.nanoid)) {
+      return false;
+    }
+
+    // Filter by search
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      return (
+        channel.name.toLowerCase().includes(query) ||
+        channel.country?.toLowerCase().includes(query) ||
+        channel.category?.toLowerCase().includes(query)
+      );
+    }
+
+    return true;
+  });
+
+  // Get trending channels (first 6)
+  const trendingChannels = channels.slice(0, 6);
 
   return (
     <ErrorBoundary>
       <div className="live-tv-page">
-        {/* Mobile Menu Toggle */}
-        <button
-          className={`mobile-menu-toggle ${isSidebarOpen ? 'open' : ''}`}
-          onClick={toggleSidebar}
-          aria-label={isSidebarOpen ? 'Close menu' : 'Open menu'}
-        >
-          {isSidebarOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
-
-        {/* Sidebar */}
-        <div className={`live-tv-sidebar ${isSidebarOpen ? 'open' : ''}`}>
-          <ChannelSelector
-            selectedChannel={selectedChannel}
-            onChannelSelect={handleChannelSelect}
-            currentlyPlayingId={currentlyPlayingId}
-            onClose={() => setIsSidebarOpen(false)}
+        {/* Hero Section */}
+        {!showFavoritesOnly && !searchQuery && (
+          <LiveTVHero
+            onRandomChannel={handleRandomChannel}
+            onShowFavorites={handleShowFavorites}
+            onSearch={handleSearch}
+            showFavoritesActive={showFavoritesOnly}
           />
+        )}
+
+        {/* Trending Section */}
+        {!showFavoritesOnly && !searchQuery && trendingChannels.length > 0 && (
+          <div className="live-tv-trending">
+            <div className="live-tv-container">
+              <h2 className="live-tv-section-title">🔥 Trending Now</h2>
+              <div className="live-tv-grid live-tv-grid--trending">
+                {trendingChannels.map(channel => (
+                  <LiveTVChannelCard
+                    key={channel.nanoid}
+                    channel={channel}
+                    isFavorite={favorites.includes(channel.nanoid)}
+                    onToggleFavorite={toggleFavorite}
+                    onClick={() => handleChannelSelect(channel)}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Filters */}
+        {!showFavoritesOnly && (
+          <>
+            <LiveTVCategoryFilter
+              activeCategory={activeCategory}
+              onCategoryChange={handleCategoryChange}
+            />
+            <LiveTVCountryFilter
+              selectedCountry={selectedCountry}
+              onCountrySelect={handleCountrySelect}
+            />
+          </>
+        )}
+
+        {/* Channels Grid */}
+        <div className="live-tv-channels">
+          <div className="live-tv-container">
+            <div className="live-tv-channels-header">
+              <h2 className="live-tv-section-title">
+                {showFavoritesOnly
+                  ? '❤️ My Favorites'
+                  : searchQuery
+                    ? `Search Results for "${searchQuery}"`
+                    : selectedCountry
+                      ? 'Filtered Channels'
+                      : 'All Channels'}
+              </h2>
+              <span className="live-tv-channels-count">{filteredChannels.length} channels</span>
+            </div>
+
+            {loading && (
+              <div className="live-tv-loading">
+                <div className="live-tv-spinner" />
+                <p>Loading channels...</p>
+              </div>
+            )}
+
+            {error && (
+              <div className="live-tv-error">
+                <p>{error}</p>
+              </div>
+            )}
+
+            {!loading && !error && filteredChannels.length === 0 && (
+              <div className="live-tv-empty">
+                <p>
+                  {showFavoritesOnly
+                    ? 'No favorites yet. Start adding channels to your favorites!'
+                    : 'No channels found. Try adjusting your filters.'}
+                </p>
+              </div>
+            )}
+
+            {!loading && !error && filteredChannels.length > 0 && (
+              <div className="live-tv-grid">
+                {filteredChannels.map(channel => (
+                  <LiveTVChannelCard
+                    key={channel.nanoid}
+                    channel={channel}
+                    isFavorite={favorites.includes(channel.nanoid)}
+                    onToggleFavorite={toggleFavorite}
+                    onClick={() => handleChannelSelect(channel)}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Main Content */}
-        <div className="live-tv-content">
+        {/* Player Modal */}
+        {isPlayerOpen && selectedChannel && (
           <LiveTVPlayer
             streamData={getStreamUrl()}
-            channelName={getChannelName()}
-            onStreamError={handleStreamError}
-          />
-        </div>
-
-        {/* Overlay for mobile */}
-        {isSidebarOpen && (
-          <div
-            className="sidebar-overlay"
-            onClick={() => setIsSidebarOpen(false)}
-            aria-hidden="true"
+            channelName={selectedChannel.name}
+            onClose={handlePlayerClose}
+            isOpen={isPlayerOpen}
           />
         )}
       </div>

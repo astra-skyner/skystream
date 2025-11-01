@@ -1,0 +1,107 @@
+/* LiveTV Category Filter Component */
+.livetv-category-filter {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--background);
+}
+
+.livetv-category-filter__container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.livetv-category-filter__title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 16px 0;
+}
+
+.livetv-category-filter__scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--netflix-red) transparent;
+}
+
+.livetv-category-filter__scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.livetv-category-filter__scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.livetv-category-filter__scroll::-webkit-scrollbar-thumb {
+  background: var(--netflix-red);
+  border-radius: 3px;
+}
+
+.livetv-category-filter__buttons {
+  display: flex;
+  gap: 12px;
+  padding-bottom: 8px;
+}
+
+.livetv-category-filter__button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.livetv-category-filter__button:hover {
+  background: var(--secondary-bg);
+  border-color: var(--netflix-red);
+  color: var(--netflix-red);
+}
+
+.livetv-category-filter__button.active {
+  background: var(--netflix-red);
+  border-color: var(--netflix-red);
+  color: white;
+  box-shadow: 0 0 20px rgba(229, 9, 20, 0.3);
+}
+
+.livetv-category-filter__icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .livetv-category-filter {
+    padding: 16px 0;
+  }
+
+  .livetv-category-filter__container {
+    padding: 0 16px;
+  }
+
+  .livetv-category-filter__title {
+    font-size: 16px;
+    margin-bottom: 12px;
+  }
+
+  .livetv-category-filter__button {
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+
+  .livetv-category-filter__icon {
+    width: 14px;
+    height: 14px;
+  }
+}

@@ -1,47 +1,116 @@
-.live-tv-player {
-  width: 100%;
-  height: 100%;
-  background: var(--bg-primary);
+/* LiveTV Player Modal */
+.live-tv-player-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
-  transition: background-color 0.3s ease;
+  padding: 20px;
 }
 
-.live-tv-container {
+/* Backdrop */
+.live-tv-player-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(4px);
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Modal Content */
+.live-tv-player-modal__content {
+  position: relative;
   width: 100%;
   max-width: 1400px;
+  max-height: 90vh;
+  background: var(--card-bg);
+  border-radius: 12px;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  height: 100%;
+  animation: slideUp 0.3s ease;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
 }
 
-.live-tv-header {
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Close Button */
+.live-tv-player-modal__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 10;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.live-tv-player-modal__close:hover {
+  background: var(--netflix-red);
+  border-color: var(--netflix-red);
+  transform: scale(1.1);
+}
+
+/* Header */
+.live-tv-player-modal__header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem;
-  background: var(--card-bg);
-  border: 1px solid var(--border-color);
-  border-radius: 0.5rem;
-  color: var(--text-primary);
-  transition: all 0.3s ease;
+  padding: 20px 24px;
+  background: var(--secondary-bg);
+  border-bottom: 1px solid var(--border-color);
+  gap: 16px;
 }
 
+.live-tv-player-modal__channel-name {
+  flex: 1;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+/* Live Indicator */
 .live-indicator {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-weight: bold;
-  font-size: 1.1rem;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 14px;
 }
 
 .live-dot {
-  width: 12px;
-  height: 12px;
-  background: #ff0000;
+  width: 10px;
+  height: 10px;
+  background: var(--netflix-red);
   border-radius: 50%;
   animation: pulse 1.5s ease-in-out infinite;
 }
@@ -57,55 +126,106 @@
 }
 
 .live-text {
-  color: #ff0000;
-  letter-spacing: 2px;
+  color: var(--netflix-red);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
 }
 
+/* Time Display */
 .live-time {
   text-align: right;
 }
 
 .time {
-  font-size: 1.5rem;
-  font-weight: bold;
+  font-size: 16px;
+  font-weight: 600;
   font-family: "Courier New", monospace;
+  color: var(--text-primary);
 }
 
 .date {
-  font-size: 0.9rem;
+  font-size: 12px;
   color: var(--text-secondary);
-  margin-top: 0.25rem;
-  transition: color 0.3s ease;
+  margin-top: 4px;
 }
 
-.video-container {
+/* Video Container */
+.live-tv-player-modal__video {
   flex: 1;
   position: relative;
   background: #000;
-  border-radius: 0.5rem;
-  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 400px;
 }
 
-.video-js {
-  width: 100%;
-  height: 100%;
-}
-
-/* Live Video and YouTube Player */
-.live-video {
+/* Video Elements */
+.live-tv-player-modal__iframe,
+.live-tv-player-modal__video-element {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  border: none;
   background: #000;
 }
 
-.youtube-player {
-  border: none;
-  border-radius: 0;
+/* Loading State */
+.live-tv-player-modal__loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: var(--text-primary);
+  padding: 40px;
+}
+
+.live-tv-player-modal__spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid var(--border-color);
+  border-top-color: var(--netflix-red);
+  border-radius: 50%;
+  animation: spinModal 1s linear infinite;
+}
+
+@keyframes spinModal {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Error State */
+.live-tv-player-modal__error {
+  padding: 40px;
+  text-align: center;
+  color: var(--text-primary);
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.live-tv-player-modal__error-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: var(--netflix-red);
+}
+
+.live-tv-player-modal__error p {
+  margin: 8px 0;
+  color: var(--text-secondary);
+}
+
+.live-tv-player-modal__code {
+  display: inline-block;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 13px;
+  word-break: break-all;
+  font-family: "Courier New", monospace;
+  margin-top: 8px;
 }
 
 .error-message {
@@ -214,66 +334,69 @@
   background: rgba(0, 0, 0, 0.9);
 }
 
-/* Responsive design */
+/* Responsive Design */
 @media (max-width: 768px) {
-  .live-tv-player {
-    padding: 0.5rem;
+  .live-tv-player-modal {
+    padding: 0;
   }
 
-  .live-tv-container {
-    gap: 0.5rem;
+  .live-tv-player-modal__content {
+    max-height: 100vh;
+    border-radius: 0;
   }
 
-  .live-tv-header {
-    flex-direction: column;
-    gap: 1rem;
-    padding: 0.75rem;
+  .live-tv-player-modal__header {
+    padding: 16px;
+    flex-wrap: wrap;
   }
 
-  .live-time {
-    text-align: center;
+  .live-tv-player-modal__channel-name {
+    font-size: 16px;
+    order: -1;
+    width: 100%;
+    text-align: left;
+    margin-bottom: 12px;
   }
 
-  .time {
-    font-size: 1.2rem;
+  .live-tv-player-modal__close {
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
   }
 
-  .date {
-    font-size: 0.8rem;
-  }
-
-  .video-container {
+  .live-tv-player-modal__video {
     min-height: 300px;
   }
 
-  .error-message {
-    padding: 1.5rem;
-    max-width: 90%;
+  .time {
+    font-size: 14px;
   }
 
-  .error-message p {
-    font-size: 0.9rem;
+  .date {
+    font-size: 11px;
   }
 }
 
 @media (max-width: 480px) {
-  .live-tv-header {
-    padding: 0.5rem;
+  .live-tv-player-modal__header {
+    padding: 12px;
   }
 
-  .live-indicator {
-    font-size: 0.9rem;
+  .live-tv-player-modal__channel-name {
+    font-size: 14px;
   }
 
-  .time {
-    font-size: 1rem;
-  }
-
-  .date {
-    font-size: 0.7rem;
-  }
-
-  .video-container {
+  .live-tv-player-modal__video {
     min-height: 250px;
+  }
+
+  .live-tv-player-modal__error {
+    padding: 24px 16px;
+    font-size: 14px;
+  }
+
+  .live-tv-player-modal__error-title {
+    font-size: 16px;
   }
 }

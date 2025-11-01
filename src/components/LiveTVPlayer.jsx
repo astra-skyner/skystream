@@ -1,9 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { DateTime } from 'luxon';
+import { X } from 'lucide-react';
 import PropTypes from 'prop-types';
 import './LiveTVPlayer.css';
 
-const LiveTVPlayer = ({ streamData = null, channelName = 'Live Stream', onStreamError }) => {
+const LiveTVPlayer = ({
+  streamData = null,
+  channelName = 'Live Stream',
+  onStreamError,
+  onClose,
+  isOpen = false,
+}) => {
   const videoRef = useRef(null);
   const hlsRef = useRef(null);
   const [currentTime, setCurrentTime] = useState(DateTime.now());
@@ -203,46 +210,72 @@ const LiveTVPlayer = ({ streamData = null, channelName = 'Live Stream', onStream
   const formattedTime = currentTime.toFormat('HH:mm:ss');
   const formattedDate = currentTime.toFormat('EEEE, MMMM d, yyyy');
 
+  // Handle escape key to close modal
+  useEffect(() => {
+    const handleEscape = e => {
+      if (e.key === 'Escape' && isOpen) {
+        onClose?.();
+      }
+    };
+
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [isOpen, onClose]);
+
+  // Prevent body scroll when modal is open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
+
+  if (!isOpen) return null;
+
   return (
-    <div className="live-tv-player">
-      <div className="live-tv-container">
-        <div className="live-tv-header">
+    <div className="live-tv-player-modal">
+      {/* Backdrop */}
+      <div className="live-tv-player-modal__backdrop" onClick={onClose} />
+
+      {/* Modal Content */}
+      <div className="live-tv-player-modal__content">
+        {/* Close Button */}
+        <button className="live-tv-player-modal__close" onClick={onClose} aria-label="Close player">
+          <X size={24} />
+        </button>
+
+        {/* Header */}
+        <div className="live-tv-player-modal__header">
           <div className="live-indicator">
             <span className="live-dot"></span>
             <span className="live-text">LIVE</span>
           </div>
+          <div className="live-tv-player-modal__channel-name">{channelName}</div>
           <div className="live-time">
             <div className="time">{formattedTime}</div>
             <div className="date">{formattedDate}</div>
           </div>
         </div>
 
-        <div className="video-container">
+        {/* Video Container */}
+        <div className="live-tv-player-modal__video">
           {/* No Stream Available */}
           {!hasStreamData && (
-            <div
-              className="error-message"
-              style={{ background: 'rgba(255, 165, 0, 0.1)', borderColor: '#ffa500' }}
-            >
-              <p style={{ fontSize: '1.1rem', fontWeight: 'bold', marginBottom: '1rem' }}>
-                {streamData === null && !channelName.includes('Live Stream')
-                  ? 'No Stream Available'
-                  : 'Select a Channel'}
-              </p>
-              <p>
-                {streamData === null && !channelName.includes('Live Stream')
-                  ? 'This channel does not have any available stream URLs.'
-                  : 'Please select a channel from the sidebar to start watching.'}
-              </p>
+            <div className="live-tv-player-modal__error">
+              <p className="live-tv-player-modal__error-title">No Stream Available</p>
+              <p>This channel does not have any available stream URLs.</p>
             </div>
           )}
 
           {/* Stream Errors */}
           {hasStreamData && error && (
-            <div className="error-message">
-              <p style={{ fontSize: '1.1rem', fontWeight: 'bold', marginBottom: '1rem' }}>
-                {error}
-              </p>
+            <div className="live-tv-player-modal__error">
+              <p className="live-tv-player-modal__error-title">{error}</p>
               {error.includes('CORS') ? (
                 <div>
                   <p>This stream has CORS restrictions that prevent playback in browsers.</p>
@@ -250,17 +283,7 @@ const LiveTVPlayer = ({ streamData = null, channelName = 'Live Stream', onStream
                   <ul style={{ textAlign: 'left', marginTop: '0.5rem', paddingLeft: '2rem' }}>
                     <li>
                       Use VLC Media Player with this URL: <br />
-                      <code
-                        style={{
-                          background: 'rgba(0,0,0,0.5)',
-                          padding: '0.25rem 0.5rem',
-                          borderRadius: '4px',
-                          fontSize: '0.85rem',
-                          wordBreak: 'break-all',
-                        }}
-                      >
-                        {streamUrl}
-                      </code>
+                      <code className="live-tv-player-modal__code">{streamUrl}</code>
                     </li>
                     <li style={{ marginTop: '0.5rem' }}>Try a different browser</li>
                     <li style={{ marginTop: '0.5rem' }}>Use a browser extension to bypass CORS</li>
@@ -274,8 +297,8 @@ const LiveTVPlayer = ({ streamData = null, channelName = 'Live Stream', onStream
 
           {/* Loading State */}
           {hasStreamData && isLoading && !error && (
-            <div className="loading-spinner">
-              <div className="spinner"></div>
+            <div className="live-tv-player-modal__loading">
+              <div className="live-tv-player-modal__spinner"></div>
               <p>Loading stream...</p>
             </div>
           )}
@@ -283,12 +306,11 @@ const LiveTVPlayer = ({ streamData = null, channelName = 'Live Stream', onStream
           {/* YouTube Player */}
           {hasStreamData && isYouTube && !error && (
             <iframe
-              className="live-video youtube-player"
+              className="live-tv-player-modal__iframe"
               src={getYouTubeEmbedUrl(streamUrl)}
               title={channelName}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowFullScreen
-              style={{ width: '100%', height: '100%', backgroundColor: '#000', border: 'none' }}
             />
           )}
 
@@ -296,18 +318,13 @@ const LiveTVPlayer = ({ streamData = null, channelName = 'Live Stream', onStream
           {hasStreamData && !isYouTube && (
             <video
               ref={videoRef}
-              className="live-video"
+              className="live-tv-player-modal__video-element"
               controls
               playsInline
               muted
               crossOrigin="anonymous"
-              style={{ width: '100%', height: '100%', backgroundColor: '#000' }}
             />
           )}
-        </div>
-
-        <div className="live-tv-footer">
-          <p>{channelName}</p>
         </div>
       </div>
     </div>
@@ -324,6 +341,8 @@ LiveTVPlayer.propTypes = {
   ]),
   channelName: PropTypes.string,
   onStreamError: PropTypes.func,
+  onClose: PropTypes.func,
+  isOpen: PropTypes.bool,
 };
 
 export default LiveTVPlayer;

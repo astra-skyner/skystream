@@ -1,0 +1,109 @@
+/* LiveTV Country Filter Component */
+.livetv-country-filter {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--background);
+}
+
+.livetv-country-filter__container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.livetv-country-filter__title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 16px 0;
+}
+
+.livetv-country-filter__scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--netflix-red) transparent;
+}
+
+.livetv-country-filter__scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.livetv-country-filter__scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.livetv-country-filter__scroll::-webkit-scrollbar-thumb {
+  background: var(--netflix-red);
+  border-radius: 3px;
+}
+
+.livetv-country-filter__buttons {
+  display: flex;
+  gap: 12px;
+  padding-bottom: 8px;
+}
+
+.livetv-country-filter__button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 24px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.livetv-country-filter__button:hover {
+  background: var(--secondary-bg);
+  border-color: var(--netflix-red);
+}
+
+.livetv-country-filter__button.selected {
+  background: var(--secondary-bg);
+  border-color: var(--netflix-red);
+}
+
+.livetv-country-filter__flag {
+  font-size: 32px;
+}
+
+.livetv-country-filter__name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .livetv-country-filter {
+    padding: 16px 0;
+  }
+
+  .livetv-country-filter__container {
+    padding: 0 16px;
+  }
+
+  .livetv-country-filter__title {
+    font-size: 16px;
+    margin-bottom: 12px;
+  }
+
+  .livetv-country-filter__button {
+    padding: 12px 20px;
+  }
+
+  .livetv-country-filter__flag {
+    font-size: 28px;
+  }
+
+  .livetv-country-filter__name {
+    font-size: 12px;
+  }
+}

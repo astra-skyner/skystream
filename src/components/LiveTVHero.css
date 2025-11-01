@@ -1,0 +1,239 @@
+/* LiveTV Hero Component */
+.livetv-hero {
+  position: relative;
+  min-height: 60vh;
+  height: 500px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+
+/* Background */
+.livetv-hero__background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.livetv-hero__bg-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.livetv-hero__gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, var(--background) 0%, rgba(0, 0, 0, 0.5) 50%, transparent 100%);
+}
+
+/* Content */
+.livetv-hero__content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding-bottom: 60px;
+}
+
+.livetv-hero__container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Badge */
+.livetv-hero__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: rgba(229, 9, 20, 0.2);
+  border: 1px solid rgba(229, 9, 20, 0.5);
+  border-radius: 20px;
+  color: var(--netflix-red);
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+.livetv-hero__badge-icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* Title */
+.livetv-hero__title {
+  font-size: 56px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 16px 0;
+  line-height: 1.1;
+  background: linear-gradient(to right, var(--text-primary) 0%, rgba(255, 255, 255, 0.7) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Description */
+.livetv-hero__description {
+  font-size: 20px;
+  color: var(--text-secondary);
+  margin: 0 0 32px 0;
+  line-height: 1.6;
+}
+
+/* Search */
+.livetv-hero__search {
+  margin-bottom: 24px;
+}
+
+.livetv-hero__search-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.livetv-hero__search-icon {
+  position: absolute;
+  left: 16px;
+  width: 20px;
+  height: 20px;
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.livetv-hero__search-input {
+  width: 100%;
+  padding: 14px 16px 14px 48px;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 16px;
+  transition: all 0.2s ease;
+}
+
+.livetv-hero__search-input::placeholder {
+  color: var(--text-secondary);
+}
+
+.livetv-hero__search-input:focus {
+  outline: none;
+  border-color: var(--netflix-red);
+  box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.1);
+}
+
+/* Action Buttons */
+.livetv-hero__actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.livetv-hero__button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.livetv-hero__button-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.livetv-hero__button--primary {
+  background: var(--netflix-red);
+  color: white;
+}
+
+.livetv-hero__button--primary:hover {
+  background: #c40812;
+  box-shadow: 0 0 20px rgba(229, 9, 20, 0.4);
+  transform: translateY(-2px);
+}
+
+.livetv-hero__button--secondary {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.livetv-hero__button--secondary:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: var(--netflix-red);
+  color: var(--netflix-red);
+}
+
+.livetv-hero__button--secondary.active {
+  background: var(--netflix-red);
+  border-color: var(--netflix-red);
+  color: white;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .livetv-hero {
+    height: 400px;
+    min-height: 50vh;
+  }
+
+  .livetv-hero__content {
+    padding-bottom: 40px;
+  }
+
+  .livetv-hero__container {
+    padding: 0 16px;
+  }
+
+  .livetv-hero__title {
+    font-size: 36px;
+  }
+
+  .livetv-hero__description {
+    font-size: 16px;
+    margin-bottom: 24px;
+  }
+
+  .livetv-hero__search-input {
+    font-size: 14px;
+    padding: 12px 14px 12px 44px;
+  }
+
+  .livetv-hero__button {
+    padding: 10px 20px;
+    font-size: 14px;
+  }
+
+  .livetv-hero__button-icon {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .livetv-hero__title {
+    font-size: 28px;
+  }
+
+  .livetv-hero__description {
+    font-size: 14px;
+  }
+
+  .livetv-hero__actions {
+    flex-direction: column;
+  }
+
+  .livetv-hero__button {
+    width: 100%;
+    justify-content: center;
+  }
+}
