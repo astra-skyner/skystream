@@ -6,12 +6,15 @@ import LiveTVChannelCard from '../components/LiveTVChannelCard';
 import LiveTVPlayer from '../components/LiveTVPlayer';
 import ErrorBoundary from '../components/ErrorBoundary';
 import { analytics } from '../utils';
+import { enrichChannels } from '../services/channelEnrichment';
 import './LiveTV.css';
 
 const LiveTV = () => {
   // State management
   const [channels, setChannels] = useState([]);
+  const [enrichedChannels, setEnrichedChannels] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [enriching, setEnriching] = useState(false);
   const [error, setError] = useState(null);
 
   // Filter state
@@ -85,6 +88,34 @@ const LiveTV = () => {
 
     fetchChannels();
   }, [activeCategory, selectedCountry]);
+
+  // Enrich channels with IPTV-org data
+  useEffect(() => {
+    const enrichData = async () => {
+      if (channels.length === 0) {
+        setEnrichedChannels([]);
+        return;
+      }
+
+      try {
+        setEnriching(true);
+        const enriched = await enrichChannels(channels, {
+          filterNSFW: true, // Filter out NSFW content by default
+          filterClosed: true, // Filter out closed channels
+          batchSize: 10,
+        });
+        setEnrichedChannels(enriched);
+      } catch (err) {
+        console.error('Error enriching channels:', err);
+        // Fallback to original channels if enrichment fails
+        setEnrichedChannels(channels);
+      } finally {
+        setEnriching(false);
+      }
+    };
+
+    enrichData();
+  }, [channels]);
 
   // Toggle favorite
   const toggleFavorite = useCallback(channelId => {
@@ -181,8 +212,10 @@ const LiveTV = () => {
     return null;
   };
 
-  // Filter channels
-  const filteredChannels = channels.filter(channel => {
+  // Filter channels - use enriched channels if available
+  const channelsToFilter = enrichedChannels.length > 0 ? enrichedChannels : channels;
+
+  const filteredChannels = channelsToFilter.filter(channel => {
     // Filter by favorites
     if (showFavoritesOnly && !favorites.includes(channel.nanoid)) {
       return false;
@@ -191,18 +224,126 @@ const LiveTV = () => {
     // Filter by search
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
-      return (
-        channel.name.toLowerCase().includes(query) ||
-        channel.country?.toLowerCase().includes(query) ||
-        channel.category?.toLowerCase().includes(query)
-      );
+      const matchesName = channel.name.toLowerCase().includes(query);
+      const matchesCountry = channel.country?.toLowerCase().includes(query);
+      const matchesCategory = channel.category?.toLowerCase().includes(query);
+      const matchesNetwork = channel.network?.toLowerCase().includes(query);
+      const matchesAltNames = channel.altNames?.some(alt => alt.toLowerCase().includes(query));
+
+      return matchesName || matchesCountry || matchesCategory || matchesNetwork || matchesAltNames;
     }
 
     return true;
   });
 
-  // Get trending channels (first 6)
-  const trendingChannels = channels.slice(0, 6);
+  // Get trending channels - use enriched data for better prioritization
+  const getTrendingChannels = () => {
+    const channelsToUse = enrichedChannels.length > 0 ? enrichedChannels : channels;
+
+    // Separate channels into priority and regular
+    const priorityChannels = [];
+    const regularChannels = [];
+
+    channelsToUse.forEach(channel => {
+      // Check if channel is from a priority network (using enriched data)
+      const isPriority = channel.enriched && channel.network
+        ? isPriorityNetwork(channel)
+        : checkPriorityByName(channel.name);
+
+      if (isPriority) {
+        priorityChannels.push(channel);
+      } else {
+        regularChannels.push(channel);
+      }
+    });
+
+    // Combine priority channels first, then fill with regular channels
+    const trending = [...priorityChannels, ...regularChannels].slice(0, 6);
+    return trending;
+  };
+
+  // Fallback priority check by name (for non-enriched channels)
+  const checkPriorityByName = (name) => {
+    const priorityKeywords = [
+      'disney',
+      'sabc',
+      'bbc',
+      'cnn',
+      'espn',
+      'fox',
+      'nbc',
+      'abc',
+      'cbs',
+      'hbo',
+      'mtv',
+      'discovery',
+      'national geographic',
+      'cartoon network',
+      'nickelodeon',
+      'sky',
+      'eurosport',
+      'al jazeera',
+    ];
+
+    const channelName = name.toLowerCase();
+    return priorityKeywords.some(keyword => channelName.includes(keyword));
+  };
+
+  // Import isPriorityNetwork from enrichment service
+  const isPriorityNetwork = (channel) => {
+    const priorityNetworks = [
+      'disney',
+      'bbc',
+      'cnn',
+      'espn',
+      'fox',
+      'nbc',
+      'abc',
+      'cbs',
+      'hbo',
+      'mtv',
+      'discovery',
+      'national geographic',
+      'cartoon network',
+      'nickelodeon',
+      'sky',
+      'eurosport',
+      'al jazeera',
+    ];
+
+    const priorityOwners = [
+      'disney',
+      'bbc',
+      'warner',
+      'nbcuniversal',
+      'paramount',
+      'discovery',
+      'viacom',
+    ];
+
+    const network = (channel.network || '').toLowerCase();
+    const owners = (channel.owners || []).map(o => o.toLowerCase());
+    const name = (channel.name || '').toLowerCase();
+
+    // Check network
+    if (priorityNetworks.some(pn => network.includes(pn))) {
+      return true;
+    }
+
+    // Check owners
+    if (owners.some(owner => priorityOwners.some(po => owner.includes(po)))) {
+      return true;
+    }
+
+    // Check channel name
+    if (priorityNetworks.some(pn => name.includes(pn))) {
+      return true;
+    }
+
+    return false;
+  };
+
+  const trendingChannels = getTrendingChannels();
 
   return (
     <ErrorBoundary>
@@ -311,6 +452,7 @@ const LiveTV = () => {
           <LiveTVPlayer
             streamData={getStreamUrl()}
             channelName={selectedChannel.name}
+            channel={selectedChannel}
             onClose={handlePlayerClose}
             isOpen={isPlayerOpen}
           />

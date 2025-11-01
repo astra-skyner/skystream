@@ -34,6 +34,44 @@
   transform: scale(1.1);
 }
 
+/* Placeholder for channels without logos */
+.livetv-channel-card__placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: linear-gradient(135deg, var(--secondary-bg) 0%, var(--bg-primary) 100%);
+  padding: 20px;
+}
+
+.livetv-channel-card__placeholder-icon {
+  width: 48px;
+  height: 48px;
+  color: var(--text-secondary);
+  opacity: 0.5;
+}
+
+.livetv-channel-card__placeholder-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: center;
+  line-height: 1.4;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.livetv-channel-card:hover .livetv-channel-card__placeholder {
+  background: linear-gradient(135deg, var(--bg-primary) 0%, var(--secondary-bg) 100%);
+}
+
 /* Live Badge */
 .livetv-channel-card__live-badge {
   position: absolute;
@@ -67,6 +105,23 @@
   50% {
     opacity: 0.5;
   }
+}
+
+/* Quality Badge */
+.livetv-channel-card__quality-badge {
+  position: absolute;
+  top: 12px;
+  right: 60px;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(8px);
+  border-radius: 6px;
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 /* Favorite Button */
@@ -138,6 +193,27 @@
 .livetv-channel-card__flag {
   font-size: 24px;
   flex-shrink: 0;
+}
+
+/* Network Badge */
+.livetv-channel-card__network {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 4px 8px;
+  background: rgba(229, 9, 20, 0.1);
+  border: 1px solid rgba(229, 9, 20, 0.3);
+  border-radius: 6px;
+  width: fit-content;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--netflix-red);
+}
+
+.livetv-channel-card__network-icon {
+  width: 14px;
+  height: 14px;
 }
 
 .livetv-channel-card__meta {

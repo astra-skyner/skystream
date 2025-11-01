@@ -10,6 +10,7 @@ const LiveTVPlayer = ({
   onStreamError,
   onClose,
   isOpen = false,
+  channel = null, // Add channel prop to access enriched metadata
 }) => {
   const videoRef = useRef(null);
   const hlsRef = useRef(null);
@@ -24,6 +25,10 @@ const LiveTVPlayer = ({
   const streamUrl = streamData?.url || (typeof streamData === 'string' ? streamData : null);
   const streamType = streamData?.type || 'hls';
   const isYouTube = streamType === 'youtube';
+
+  // Get stream metadata from enriched channel data
+  const streamReferrer = channel?.streamReferrer || null;
+  const streamUserAgent = channel?.streamUserAgent || null;
 
   // Convert YouTube URL to embed URL
   const getYouTubeEmbedUrl = url => {
@@ -96,10 +101,36 @@ const LiveTVPlayer = ({
           const HLS = (await import('hls.js')).default;
 
           if (HLS.isSupported()) {
-            const hls = new HLS({
+            // Configure HLS with stream metadata if available
+            const hlsConfig = {
               enableWorker: true,
               lowLatencyMode: true,
-            });
+            };
+
+            // Add custom headers if referrer or user-agent is provided
+            if (streamReferrer || streamUserAgent) {
+              hlsConfig.xhrSetup = (xhr, url) => {
+                // Note: Most browsers don't allow setting Referer or User-Agent headers
+                // via XHR due to security restrictions. This is here for documentation
+                // and for environments where it might work (e.g., Electron apps)
+                if (streamReferrer) {
+                  try {
+                    xhr.setRequestHeader('Referer', streamReferrer);
+                  } catch (e) {
+                    console.warn('Cannot set Referer header:', e);
+                  }
+                }
+                if (streamUserAgent) {
+                  try {
+                    xhr.setRequestHeader('User-Agent', streamUserAgent);
+                  } catch (e) {
+                    console.warn('Cannot set User-Agent header:', e);
+                  }
+                }
+              };
+            }
+
+            const hls = new HLS(hlsConfig);
 
             hlsRef.current = hls;
 
@@ -343,6 +374,10 @@ LiveTVPlayer.propTypes = {
   onStreamError: PropTypes.func,
   onClose: PropTypes.func,
   isOpen: PropTypes.bool,
+  channel: PropTypes.shape({
+    streamReferrer: PropTypes.string,
+    streamUserAgent: PropTypes.string,
+  }),
 };
 
 export default LiveTVPlayer;

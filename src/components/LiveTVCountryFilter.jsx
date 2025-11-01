@@ -1,23 +1,12 @@
 import PropTypes from 'prop-types';
+import { getAllCountries } from '../utils/countryFlags';
 import './LiveTVCountryFilter.css';
 
-const countries = [
-  { code: 'us', name: 'United States', flag: '🇺🇸' },
-  { code: 'uk', name: 'United Kingdom', flag: '🇬🇧' },
-  { code: 'in', name: 'India', flag: '🇮🇳' },
-  { code: 'jp', name: 'Japan', flag: '🇯🇵' },
-  { code: 'br', name: 'Brazil', flag: '🇧🇷' },
-  { code: 'fr', name: 'France', flag: '🇫🇷' },
-  { code: 'de', name: 'Germany', flag: '🇩🇪' },
-  { code: 'es', name: 'Spain', flag: '🇪🇸' },
-  { code: 'it', name: 'Italy', flag: '🇮🇹' },
-  { code: 'au', name: 'Australia', flag: '🇦🇺' },
-  { code: 'ca', name: 'Canada', flag: '🇨🇦' },
-  { code: 'mx', name: 'Mexico', flag: '🇲🇽' },
-  { code: 'kr', name: 'South Korea', flag: '🇰🇷' },
-  { code: 'cn', name: 'China', flag: '🇨🇳' },
-  { code: 'za', name: 'South Africa', flag: '🇿🇦' },
-];
+// Get all countries from the utility (175+ countries)
+const allCountries = getAllCountries();
+
+// Sort countries alphabetically by name
+const countries = allCountries.sort((a, b) => a.name.localeCompare(b.name));
 
 const LiveTVCountryFilter = ({ selectedCountry, onCountrySelect }) => {
   return (
